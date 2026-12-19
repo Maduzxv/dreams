@@ -2008,11 +2008,41 @@ function ExpenseFormModal({ initial, categories, cards, onSave, onClose }) {
           {overLimit && <> · esta despesa ultrapassa o limite disponível.</>}
         </div>
       )}
-      {isCard && !initial && (
-        <Field label="Número de parcelas">
-          <input type="number" min="1" max="48" className="jd-input" value={form.installments} onChange={(e) => setForm({ ...form, installments: e.target.value })} />
+            {isCard && !initial && (
+        <Field label="Quantidade de parcelas">
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            {[1, 2, 3, 6, 10, 12].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`jd-chip ${Number(form.installments) === n ? "active" : ""}`}
+                style={{ padding: "4px 10px", fontSize: 12 }}
+                onClick={() => setForm({ ...form, installments: n })}
+              >
+                {n === 1 ? "À vista (1x)" : `${n}x`}
+              </button>
+            ))}
+          </div>
+          <input
+            type="number"
+            min="1"
+            max="48"
+            className="jd-input"
+            value={form.installments}
+            onChange={(e) => setForm({ ...form, installments: e.target.value })}
+          />
+          {typedValue > 0 && (Number(form.installments) || 1) > 1 && (
+            <p className="text-xs mt-1.5" style={{ color: "var(--ink-soft)" }}>
+              {Number(form.installments)}x de{" "}
+              <strong style={{ color: "var(--wine)" }}>
+                {formatBRL(typedValue / (Number(form.installments) || 1))}
+              </strong>{" "}
+              (total {formatBRL(typedValue)})
+            </p>
+          )}
         </Field>
       )}
+
       <Field label="Observações"><textarea className="jd-input" rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
       {error && <p className="text-sm mb-3" style={{ color: "var(--danger)" }}>{error}</p>}
       <button onClick={submit} className="jd-btn-primary w-full py-3 text-sm mt-1">Salvar despesa</button>
